@@ -4,14 +4,15 @@
 without running Mi Fitness. It sends device identifiers and proofs to Xiaomi's servers.
 **Verified on one Band 11 (miwear.watch.q66gln), 2026-11-17:** Xiaomi-account binding
 and fresh-connection authentication both succeeded from a Raspberry Pi 5 (BlueZ) over RFCOMM channel 5.
-Other devices, firmware versions and transports remain untested.
+BLE binding and reconnect were also verified on that same band when the client
+declared an iOS companion (see below). Other bands and firmware versions are untested.
 
 The existing `probe.py` still performs only the initial mode probe.
 
 Requires Python 3.10+, Linux Bluetooth RFCOMM support and `cryptography` 43 or newer.
 The existing cryptography installation supplies AES-CCM and legacy RC4 protocol support;
 no additional package is installed by this tool. Uses the Band 11's measured RFCOMM channel 5.
-The server region must match your account/service region; no automatic region guesses are made.
+Choose the server region that matches your Xiaomi account.
 
 For accounts requiring email verification, use browser login. Run this on the desktop
 that has your browser (the session itself is created and stored on the SSH host):
@@ -99,10 +100,15 @@ After an iOS-type bind the band wants an encrypted LE link from a bonded host:
   completes in about one second with no prompt (verified 6 times on 2026-11-17).
 - Binding keeps the plain link, since a reset band has no bond yet.
 
-Offline verification (from the project directory):
+Offline verification (from the project directory, after [installation](README.md#install-on-linux)):
 
 ```sh
 PYTHONPATH=.:tests python3 -m unittest discover -s tests -v
+```
+
+Optional type checking if Pyright is installed:
+
+```sh
 pyright account_bind.py account_cloud.py band_link.py account_auth.py open_browser_login.py
 ```
 

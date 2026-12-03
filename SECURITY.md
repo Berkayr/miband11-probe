@@ -1,8 +1,8 @@
 # Security
 
-This tool handles Xiaomi session tokens and band keys. They are stored only under
-`~/.local/state/miband11-probe/` with mode 600 and are never printed or logged.
+Use [Report a vulnerability](https://github.com/Berkayr/miband11-probe/security/advisories/new)
+to submit a private report through GitHub. Include the affected version or commit,
+the impact and reproduction steps using synthetic data.
 
-If you find a way these secrets could leak (logs, error messages, files in the repo),
-please open a private report through GitHub's "Report a vulnerability" button instead of a
-public issue. Do not attach session files, keys or raw frame logs to any report.
+Keep session files, exported manifests, keys, login URLs and raw frame logs private.
+See the [privacy notes](README.md#privacy) for where the tools store these files.

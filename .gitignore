@@ -1,5 +1,9 @@
 # raw frames, keys, identifiers
 logs/
+manifest.sqlite
+manifest.sqlite-journal
+manifest.sqlite-shm
+manifest.sqlite-wal
 *.log
 *.jsonl
 *.pklg
