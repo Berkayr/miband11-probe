@@ -72,7 +72,9 @@ class BleLink(unittest.TestCase):
         self.assertEqual(link.sock.sent[-1][3:], ack)  # type: ignore[union-attr]
 
     def test_l2_address_is_little_endian(self):
-        addr = bl._l2_address('11:22:33:44:55:66')
+        # Some Python builds, such as the CI ones, lack the Bluetooth constants.
+        with patch.object(bl.socket, 'AF_BLUETOOTH', 31, create=True):
+            addr = bl._l2_address('11:22:33:44:55:66')
         self.assertEqual(bytes(addr.bdaddr), bytes.fromhex('665544332211'))
         self.assertEqual((addr.cid, addr.bdaddr_type), (4, 1))
 
