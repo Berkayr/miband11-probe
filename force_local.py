@@ -26,6 +26,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESCCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 import miproto
+from private_files import open_private_log
 
 ATT_CID, RX, TX = 4, 0x0016, 0x0019  # handles from le_gatt.py discovery on this band
 USER_ID, APP_DEVICE_ID, DEVICE_NAME = "miband11-probe", "miband11-probe-linux", "Linux"
@@ -33,8 +34,7 @@ LOG = pathlib.Path(__file__).parent / "logs" / f"force-{time.strftime('%Y%m%d-%H
 
 
 def log(event: str, **data) -> None:
-    LOG.parent.mkdir(exist_ok=True)
-    with LOG.open("a") as f:
+    with open_private_log(LOG) as f:
         f.write(json.dumps({"t": time.strftime("%H:%M:%S"), "event": event, **data}) + "\n")
 
 

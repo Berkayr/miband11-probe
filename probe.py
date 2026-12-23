@@ -18,6 +18,7 @@ import socket
 import sys
 
 import miproto
+from private_files import open_private_log
 
 DEFAULT_NAME = "Xiaomi Smart Band 11"
 FE95 = "0000fe95-0000-1000-8000-00805f9b34fb"
@@ -30,8 +31,7 @@ USER_ID = "miband11-probe"
 
 class Log:
     def __init__(self, path: pathlib.Path):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self.file = path.open("a", encoding="utf-8")
+        self.file = open_private_log(path)
         self.path = path
 
     def write(self, line: str, console: str | None = None) -> None:

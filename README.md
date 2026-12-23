@@ -129,7 +129,8 @@ are checked against bytes produced by Freeband's Swift code
 - Account state files are plaintext with mode 600 under
   `${XDG_STATE_HOME:-$HOME/.local/state}/miband11-probe/`.
 - The probe and experimental tools can log raw frames and identifiers under `logs/`
-  by default. `probe.py --log` can write to a different path.
+  by default. `probe.py --log` can write to a different path. New log files get mode 600;
+  files from earlier versions keep their old permissions.
 - `freeband_key.py` creates a plaintext `manifest.sqlite` with mode 600 in the
   current directory by default. Keep it private and delete it after importing into Freeband.
 
