@@ -86,7 +86,7 @@ class Session:
         print("→ SessionConfig")
         try:
             await asyncio.wait_for(self.session_ok.wait(), wait)
-        except TimeoutError:
+        except asyncio.TimeoutError:  # not the builtin TimeoutError before Python 3.11
             print("✗ No SessionConfig reply: the band did not open the V2 session on this transport.")
             return False
         command = miproto.bind_start_command(USER_ID)
@@ -94,7 +94,7 @@ class Session:
         print(f"→ 1/17 BindStartV2 ({command.hex()})")
         try:
             await asyncio.wait_for(self.answered.wait(), wait)
-        except TimeoutError:
+        except asyncio.TimeoutError:  # not the builtin TimeoutError before Python 3.11
             print("✗ No answer to 1/17.")
             return False
         return True
