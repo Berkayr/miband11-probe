@@ -174,6 +174,8 @@ class BleBandLink(BandLink):
         self.sock.send(pdu)
         while True:
             reply = self.sock.recv(512)
+            if not reply:
+                raise BindError('Band disconnected during ATT setup.')
             if reply[:1] == bytes([expected]):
                 return reply
             if reply[:1] == b'\x01':

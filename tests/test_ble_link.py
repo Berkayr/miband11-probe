@@ -1,7 +1,9 @@
 import struct
 import unittest
+from unittest.mock import Mock, patch
 
 import band_link as bl
+import le_gatt
 import miproto as pb
 
 
@@ -44,6 +46,21 @@ class BleLink(unittest.TestCase):
 
     def test_read_reports_disconnect(self):
         self.assertEqual(self.link([]).read(), b'')
+
+    def test_disconnect_during_setup_stops_and_closes(self):
+        sock = Mock()
+        sock.recv.side_effect = [b'', AssertionError('read after disconnect')]
+        with patch.object(bl, 'le_att_socket', return_value=sock):
+            with self.assertRaisesRegex(bl.BindError, 'disconnected'):
+                with bl.BleBandLink('AA:BB:CC:DD:EE:FF'):
+                    self.fail('opened a disconnected link')
+        sock.close.assert_called_once()
+
+    def test_disconnect_during_discovery_stops_after_a_notification(self):
+        sock = Mock()
+        sock.recv.side_effect = [b'\x1b', b'', AssertionError('read after disconnect')]
+        with self.assertRaisesRegex(ConnectionError, 'disconnected'):
+            le_gatt.request(sock, b'\x10')
 
     def test_exchange_acks_and_parses_split_frame(self):
         command = pb.pb_varint(1, 1) + pb.pb_varint(2, 26) + pb.pb_bytes(3, pb.pb_bytes(31, b'ok'))

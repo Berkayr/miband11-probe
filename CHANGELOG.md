@@ -10,6 +10,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Fixed
 - BLE auth uses an encrypted, bonded link, so the band no longer asks "Pair with Phone" on every reconnect.
+- BLE setup and GATT discovery stop when the band disconnects instead of waiting forever.
 
 ## [0.1.0] - 2026-11-17
 

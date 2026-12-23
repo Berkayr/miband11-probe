@@ -22,7 +22,9 @@ def request(sock, pdu: bytes) -> bytes:
     sock.send(pdu)
     while True:
         reply = sock.recv(512)
-        if reply and reply[0] not in (0x1B, 0x1D):  # skip notifications/indications
+        if not reply:
+            raise ConnectionError("Band disconnected during an ATT request.")
+        if reply[0] not in (0x1B, 0x1D):  # skip notifications/indications
             return reply
 
 
