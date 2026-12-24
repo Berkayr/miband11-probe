@@ -53,6 +53,8 @@ class Link:
         self.sock.send(pdu)
         while True:
             reply = self.sock.recv(512)
+            if not reply:
+                raise ConnectionError("Band disconnected during an ATT request.")
             if reply[0] != 0x1B:
                 return reply
 
@@ -76,6 +78,8 @@ class Link:
                 pdu = self.sock.recv(512)
             except TimeoutError:
                 break
+            if not pdu:
+                raise ConnectionError("Band disconnected while waiting for a reply.")
             if pdu[0] != 0x1B or struct.unpack("<H", pdu[1:3])[0] != RX:
                 continue
             self.buffer += pdu[3:]

@@ -90,6 +90,8 @@ def bind_probe(addr: str) -> int:
     def wait_for(kind_wanted: int):
         while True:
             pdu = sock.recv(512)
+            if not pdu:
+                raise ConnectionError("Band disconnected while waiting for a reply.")
             if pdu[0] != 0x1B or struct.unpack("<H", pdu[1:3])[0] != rx:
                 continue
             print("RX", pdu[3:].hex())

@@ -1,8 +1,11 @@
+import contextlib
+import io
 import struct
 import unittest
 from unittest.mock import Mock, patch
 
 import band_link as bl
+import force_local
 import le_gatt
 import miproto as pb
 
@@ -61,6 +64,22 @@ class BleLink(unittest.TestCase):
         sock.recv.side_effect = [b'\x1b', b'', AssertionError('read after disconnect')]
         with self.assertRaisesRegex(ConnectionError, 'disconnected'):
             le_gatt.request(sock, b'\x10')
+
+    def test_disconnect_while_waiting_for_a_reply_is_named(self):
+        # The band drops the link after 1/18 AppVerify, so this is the usual end of the experiment.
+        force_link = object.__new__(force_local.Link)
+        force_link.sock, force_link.buffer = FakeAtt([]), bytearray()  # type: ignore[assignment]
+        with self.assertRaisesRegex(ConnectionError, 'disconnected'):
+            force_link.wait(pb.KIND_DATA, 5)
+        with self.assertRaisesRegex(ConnectionError, 'disconnected'):
+            force_link._att(b'\x02')
+
+        sock = Mock()
+        sock.recv.side_effect = [b'\x03\xf7\x00', b'\x13', b'']
+        with patch.object(le_gatt, 'socket', Mock(socket=Mock(return_value=sock))):
+            with contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(ConnectionError, 'disconnected'):
+                    le_gatt.bind_probe('AA:BB:CC:DD:EE:FF')
 
     def test_exchange_acks_and_parses_split_frame(self):
         command = pb.pb_varint(1, 1) + pb.pb_varint(2, 26) + pb.pb_bytes(3, pb.pb_bytes(31, b'ok'))
